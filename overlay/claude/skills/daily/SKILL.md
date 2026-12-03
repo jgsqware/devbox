@@ -20,13 +20,13 @@ holidays and leave days seen in the calendar). Me: Julien Garcia Gonzalez,
 | **Work done** | `python3 ~/.claude/skills/tempo-fill/scripts/evidence.py <hier>` (GitLab events, Claude sessions, Jira tickets touched; it repairs the VPN itself) | MRs opened / merged / commented, pushes, tickets created or resolved, what the Claude sessions were about |
 | **Calendar** | `outlook_calendar_search(query="*", afterDateTime=<hier 00:00>, beforeDateTime=<today 23:59>, order="oldest", limit=25)` | `busy` meetings of both days; all-day OOO / holiday / home working; free hours today = 8 h − meetings |
 | **Week plan** | `~/.local/state/week-plan/plan.json` + `done.json` | Must / Should not ticked, with due date; `asks`; `assist.items` with status `fait` (= done yesterday by Claude for me) |
-| **Meetings** | `list_notes(folder="Gaming1/reunions", modified_after=<hier>)` → `## Décisions` / `## Actions` for Julien | actions for me |
+| **Meetings** | mind (MCP `mind`, never Obsidian): `search(kind="meeting", space="gaming1", limit=10)`, keep yesterday's, then `get` each → decisions / actions for Julien | actions for me |
 | **New asks** | `outlook_email_search(recipient="julien.garciagonzalez@gaming1.com", afterDateTime=<hier 17:00>, query="NOT gitlab NOT jira NOT atlassian NOT noreply NOT no-reply", limit=25)` and `chat_message_search(query="*", recipient="Julien Garcia Gonzalez", afterDateTime=<hier 17:00>, limit=25)` | asks or deadlines that came in since yesterday evening |
 
 A source that fails: go on, and add `⚠️ <source> non lue` at the end.
 If `plan.json` is missing or not this week's: build "Aujourd'hui" from Jira
-(`python3 ~/.claude/skills/week-plan/scripts/jira.py`, active sprint first), the dotpm tasks
-(`python3 ~/.claude/skills/week-plan/scripts/tasks.py`, high + due soon) and the new asks.
+(`python3 ~/.claude/skills/week-plan/scripts/jira.py`, active sprint first), the mind tasks
+(`task_list(space="gaming1", priority="crit,high")`, plus those due soon) and the new asks.
 
 ## 2. Answer (chat only)
 
