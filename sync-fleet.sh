@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # devbox/sync-fleet.sh — rejoue le bootstrap sur toutes les machines de la
-# tailnet taguées tag:omarchy (en ligne), en parallèle — CELLE-CI COMPRISE :
+# tailnet taguées tag:devbox (en ligne), en parallèle — CELLE-CI COMPRISE :
 # le hook post-commit est posé sur chaque nœud, un commit fait n'importe où
 # resynchronise toute la flotte, y compris la machine d'où il part.
 #
-#   ./sync-fleet.sh              toutes les machines tag:omarchy
+#   ./sync-fleet.sh              toutes les machines tag:devbox
 #   ./sync-fleet.sh mini iba     seulement celles-là (noms tailnet)
 #   DEVBOX_SYNC_EXCLUDE="a b*"   machines exclues, jokers * acceptés
 #                                (défaut : *-mcp jgsquare-nas homeassistant omarchy iphone-* notes *-rex — pas/plus des devbox ; omarchy remplacé par dev)
@@ -22,10 +22,10 @@
 
 set -uo pipefail
 
-TAG="${DEVBOX_SYNC_TAG:-tag:omarchy}"
+TAG="${DEVBOX_SYNC_TAG:-tag:devbox}"
 REMOTE_USER="${DEVBOX_USER:-jgsqware}"
 TIMEOUT="${DEVBOX_SYNC_TIMEOUT:-30m}"                  # par hôte
-# taguées tag:omarchy mais PAS des devbox à resynchroniser (noms courts,
+# taguées tag:devbox mais PAS des devbox à resynchroniser (noms courts,
 # espaces, * = n'importe quoi) : serveurs MCP sans SSH, NAS, domotique
 EXCLUDE="${DEVBOX_SYNC_EXCLUDE-*-mcp jgsquare-nas homeassistant omarchy iphone-* notes *-rex}"
 LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/devbox/sync/$(date +%Y%m%d-%H%M%S)"

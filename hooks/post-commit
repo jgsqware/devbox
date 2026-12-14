@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # devbox — après chaque commit sur main : push, puis resync de la flotte
-# tag:omarchy EN ARRIÈRE-PLAN (le commit rend la main tout de suite).
+# tag:devbox EN ARRIÈRE-PLAN (le commit rend la main tout de suite).
 #
 # Activé par : git config core.hooksPath hooks   (mise run hooks)
 # Désactiver ponctuellement : DEVBOX_NO_SYNC=1 git commit …

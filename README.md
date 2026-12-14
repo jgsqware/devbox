@@ -86,7 +86,7 @@ cd ~/devbox && ./bootstrap.sh --from repo
 | `overlay/omarchy/themed/*.tpl` | cibles de thème supplémentaires (zellij) |
 | `overlay/terminfo/xterm-ghostty.terminfo` | entrée terminfo Ghostty, compilée par `tic` à l'étape ⑦ |
 | `deck.sh` | `mise run deck [app]` (tâche globale) : `ov deck` dans ce pane Rex, pour l'app Rex qui l'affiche ou celle donnée |
-| `sync-fleet.sh` | rejoue le bootstrap sur toutes les machines `tag:omarchy` de la tailnet (`mise run sync`) |
+| `sync-fleet.sh` | rejoue le bootstrap sur toutes les machines `tag:devbox` de la tailnet (`mise run sync`) |
 | `macos/omarchy-ghostty-theme` | thèmes Omarchy pour Ghostty **sur le poste hôte macOS** (voir plus bas) |
 | `TODO.md` | tâches en attente sur la flotte |
 | `hooks/post-commit` | après un commit sur `main` : push + `sync-fleet.sh` en arrière-plan (`mise run hooks` pour l'activer) |
@@ -427,7 +427,7 @@ intact.
   `core.hooksPath=hooks` sur **chaque** clone (et branche `gh` comme helper
   git pour pousser sans terminal). Un commit sur `main`, depuis n'importe quel
   nœud, pousse puis lance `sync-fleet.sh` en arrière-plan : `tailscale ssh`
-  vers chaque machine `tag:omarchy` en ligne, **et la machine locale**
+  vers chaque machine `tag:devbox` en ligne, **et la machine locale**
   (`DEVBOX_SYNC_SELF=0` pour l'exclure) → `git pull --ff-only && ./bootstrap.sh --skip cli-auth`,
   en parallèle. Non interactif : il faut `sudo` sans mot de passe sur l'hôte
   (`--sudo-nopasswd`), sinon échec signalé ; un hôte sans `~/devbox` est
