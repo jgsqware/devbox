@@ -5,3 +5,6 @@ alias c='claude'
 # EDITOR : nvim directement, au lieu de omarchy-launch-editor --inline.
 # Ici et pas dans 10-env.sh : ce fichier est aussi posé sur un vrai Omarchy.
 export EDITOR=nvim
+
+# Vérifie les accès dont une session Claude a besoin sur cette machine.
+alias preflight="$HOME/devbox/overlay/claude/preflight/claude-preflight"

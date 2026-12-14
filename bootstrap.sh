@@ -1937,6 +1937,35 @@ do_claude_plugins() {
     if cmp -s "$md" "$md.tmp"; then rm -f "$md.tmp"; ok "$md déjà à jour"
     else mv "$md.tmp" "$md"; ok "bloc devbox écrit → $md"; fi
   fi
+
+  install_claude_preflight_hook
+}
+
+# Preflight (overlay/claude/preflight) : hook SessionStart qui vérifie les accès
+# de la machine (SSO, glab, op, tailnet, disque, mémoire) au démarrage ou à la
+# reprise d'une session, et ne parle que s'il y a un problème. Pointe sur le
+# script du dépôt : un git pull suffit à le mettre à jour. Fusion par jq : les
+# autres hooks (hummingbird, moshi) ne sont jamais touchés.
+install_claude_preflight_hook() {
+  local settings="$HOME/.claude/settings.json"
+  local cmd="$OVERLAY_DIR/claude/preflight/claude-preflight --hook"
+  has jq || { warn "jq absent — hook preflight non posé"; return 0; }
+  if [[ -f "$settings" ]] && jq -e --arg c "$cmd" \
+       '[.hooks.SessionStart[]?.hooks[]?.command] | index($c)' "$settings" >/dev/null 2>&1; then
+    ok "hook Claude preflight déjà en place"
+    return 0
+  fi
+  if (( DRY_RUN )); then info "ajouterait le hook SessionStart preflight dans $settings"; return 0; fi
+  mkdir -p "${settings%/*}"; [[ -s "$settings" ]] || echo '{}' > "$settings"
+  # Removes any older preflight entry (another path) before adding this one.
+  jq --arg c "$cmd" '
+    .hooks.SessionStart = ([.hooks.SessionStart[]?
+        | .hooks |= map(select(.command | test("claude-preflight") | not))
+        | select(.hooks | length > 0)]
+      + [{matcher: "startup|resume", hooks: [{type: "command", command: $c, timeout: 15}]}])' \
+    "$settings" > "$settings.tmp" && mv "$settings.tmp" "$settings" \
+    && ok "hook Claude preflight posé (SessionStart) → $settings" \
+    || { rm -f "$settings.tmp"; warn "hook preflight non posé — $settings illisible ?"; }
 }
 
 # ============================================================== ⑩c moshi =====

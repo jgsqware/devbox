@@ -39,3 +39,10 @@ Je lis vite et en diagonale : rends chaque réponse facile à scanner.
 
 Reste clair et complet : on ne coupe pas d'information utile, on la
 rend lisible. Pas de jargon inventé ni d'abréviations obscures.
+
+## Preflight
+
+Au démarrage d'une session, le hook `claude-preflight` signale les accès en
+défaut sur la machine (SSO, glab, 1Password, tailnet, disque, mémoire). S'il
+a parlé et que la demande dépend d'un de ces accès, dis-le d'abord et donne
+la commande à lancer. Vérification à la main : `preflight -v`.

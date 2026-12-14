@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# devbox — claude-preflight: checks the accesses a Claude Code session needs on
+# this box (network, auth, tokens, disk, memory) BEFORE work starts.
+#
+#   claude-preflight            human report: problems first, then a count of OK checks
+#   claude-preflight -v         every check, OK ones included
+#   claude-preflight --hook     SessionStart hook mode: short block for Claude's context,
+#                               silent when everything is OK, never fails the session
+#   claude-preflight --host wk  run the checks of another box profile (test)
+#
+# Read-only: it never logs in, never refreshes a token, never prints a secret.
+# Each check has a timeout and they run in parallel: the whole run stays under ~8 s.
+# Checks live in hosts/common.sh and hosts/<short hostname>.sh.
+
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+MODE=report
+HOST="$(hostname -s 2>/dev/null || hostname)"
+HOST="${HOST,,}"
+
+while (($#)); do
+  case "$1" in
+    -v|--verbose) MODE=verbose ;;
+    --hook) MODE=hook ;;
+    --host) HOST="$2"; shift ;;
+    -h|--help) sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "claude-preflight: unknown option $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+N=0
+
+# check <name> <fix hint> <timeout s> <bash code>
+# The code prints one short detail line. Exit 0 = OK, 1 = problem, 2 = warning.
+check() {
+  local name="$1" fix="$2" secs="$3" code="$4"
+  N=$((N + 1))
+  local out
+  out="$WORK/$(printf '%03d' "$N")"
+  (
+    detail="$(timeout "$secs" bash -c "$code" 2>/dev/null)"
+    rc=$?
+    detail="$(head -1 <<< "$detail")"
+    ((rc == 124)) && { rc=1; detail="pas de réponse en ${secs} s"; }
+    ((rc > 2)) && rc=1
+    printf '%s\t%s\t%s\t%s\n' "$rc" "$name" "$detail" "$fix" > "$out"
+  ) &
+}
+
+# shellcheck source=hosts/common.sh
+source "$HERE/hosts/common.sh"
+checks_common
+if [[ -f "$HERE/hosts/$HOST.sh" ]]; then
+  # shellcheck source=/dev/null
+  source "$HERE/hosts/$HOST.sh"
+  "checks_${HOST//-/_}"
+fi
+wait
+
+ok=0; problems=(); warnings=(); all=()
+for f in "$WORK"/*; do
+  [[ -f "$f" ]] || continue
+  IFS=$'\t' read -r rc name detail fix < "$f"
+  case "$rc" in
+    0) ok=$((ok + 1)); all+=("✅ $name${detail:+ — $detail}") ;;
+    2) warnings+=("⚠️ $name${detail:+ — $detail}${fix:+ → $fix}"); all+=("${warnings[-1]}") ;;
+    *) problems+=("❌ $name${detail:+ — $detail}${fix:+ → $fix}"); all+=("${problems[-1]}") ;;
+  esac
+done
+
+total=$((ok + ${#problems[@]} + ${#warnings[@]}))
+if [[ $MODE == hook ]]; then
+  # Silent when all is well: nothing to add to Claude's context.
+  ((${#problems[@]} + ${#warnings[@]} == 0)) && exit 0
+  echo "Preflight $HOST ($ok/$total OK). Accès en défaut sur cette machine :"
+  printf '%s\n' "${problems[@]}" "${warnings[@]}" | sed '/^$/d'
+  echo "Consigne : si la demande dépend d'un accès en défaut, le dire tout de suite et donner la commande à lancer, au lieu d'échouer plus loin."
+  exit 0
+fi
+
+echo "Preflight $HOST — $ok/$total OK"
+if [[ $MODE == verbose ]]; then
+  printf '%s\n' "${all[@]}"
+else
+  printf '%s\n' "${problems[@]}" "${warnings[@]}" | sed '/^$/d'
+fi
+((${#problems[@]} == 0))
