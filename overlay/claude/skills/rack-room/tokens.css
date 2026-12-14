@@ -111,3 +111,24 @@ ol.pipe .who.tech { color: var(--teal); } ol.pipe .who.biz { color: var(--amber)
   .packet { display: none; }
   * { transition: none !important; animation: none !important; }
 }
+
+/* Output blocks (YAML, logs). Add data-hl="yaml" for syntax colours (see highlight.js). */
+.out { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 400 12.5px/1.5 var(--font-mono); overflow-x: auto; white-space: pre; }
+
+/* Emphasis for fast reading: on top of the STE text, it does not change the words. */
+section mark{background:color-mix(in srgb,var(--amber) 24%,transparent);color:inherit;padding:0 3px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+section b{font-weight:600;color:var(--ink)} section i{color:var(--muted)} section mark i,section mark b{color:inherit}
+.caution{color:var(--bad);letter-spacing:.04em}
+.tldr{border:1px solid var(--teal);border-left-width:4px;border-radius:6px;padding:10px 14px 6px;background:color-mix(in srgb,var(--teal) 6%,var(--surface));max-width:900px}
+.tldr-h{font:600 11px/1 var(--font-mono);letter-spacing:.14em;color:var(--teal);margin-bottom:6px}
+.tldr ul{margin:0;padding-left:18px}.tldr li{margin:5px 0;font-size:14.5px}
+
+/* Syntax highlighting: dark code background in both themes. */
+.out[data-hl]{background:var(--code-bg);color:var(--code-fg);border-color:var(--code-bg);font-size:12px}
+.tk-k{color:#7FCBD8}.tk-s{color:#E3C27E}.tk-c{color:#7D8F9B;font-style:italic}.tk-t{color:#F2A65A;font-weight:500}.tk-n{color:#A5D68F}.tk-p{color:#C59BE8}.tk-f{color:#8FB4FF}.tk-v{color:#F59A7A}.tk-x{color:#7FE0B0;font-weight:500}
+
+/* Page shape for an ADHD reader: one next action per tab, overflow list. */
+.next{border:1px solid var(--amber);border-left-width:4px;border-radius:6px;padding:10px 14px;margin-top:18px;background:color-mix(in srgb,var(--amber) 6%,var(--surface));max-width:900px}
+.next-h{font:600 11px/1 var(--font-mono);letter-spacing:.14em;color:var(--amber);margin-bottom:6px}
+.next p{margin:0;font-size:14.5px}
+details.more{margin-top:6px}details.more>summary{cursor:pointer;font:500 11px/1.6 var(--font-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}

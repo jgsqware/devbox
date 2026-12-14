@@ -16,6 +16,43 @@ Four phases. Do the one the user asks for; each one can run in a separate sessio
 - **Facts only**: every claim on the page comes from a ticket, a file or a command you ran. Label estimates as estimates. When a ticket's context disagrees with the code, say so on the page and in the reply.
 - **No writes outside the page**: don't assign tickets, comment in Jira, create branches or push unless the user asks.
 - **Bilingual page**: all page copy in English **and** French, `EN | FR` toggle in the tab bar, English by default. Duplicate each text element with `data-l="en"` / `data-l="fr"`, hide the other language with one rule (`:root[data-lang="en"] [data-l="fr"], :root[data-lang="fr"] [data-l="en"] { display: none !important; }`), and set `data-lang` from `?lang=` then `localStorage` (try/catch) in an inline script at the top. Code, paths and identifiers stay single. Check the build: as many `data-l="en"` as `data-l="fr"`.
+- **Writing: ASD-STE100** (source: "Deploy flow" tab of the Clearnox secrets brief, 2026-12-14). Write all procedure and description text on the page in ASD-STE100 Simplified Technical English, and apply the same rules to the French text. Load `asd-ste100` for the full rule set.
+  - Procedural sentences: 20 words maximum. Descriptive sentences: 25 words maximum.
+  - One instruction per sentence. One topic per paragraph.
+  - Use the imperative for steps: "Build the image.", "Make sure that ...".
+  - Use the active voice. Name the component that does the action: "Argo CD applies the manifest."
+  - Use one word for one meaning. Do not use synonyms for the same thing.
+  - Do not use vague words: "fine", "silent bug", "watch out", "bump", "under the hood".
+  - Write "not" explicitly. Do not hide a negation in a verb ("avoid", "prevent") when "do not" is clearer.
+  - Safety notes start with the label `CAUTION:` (FR: `ATTENTION :`).
+  - Table headers: `Step / Component / Action / Caution` for a procedure, `Change / Location / Sequence / Time` for a change matrix.
+  - Show an `ASD-STE100` pill at the top of each section written in STE.
+- **Emphasis for fast reading (ADHD-friendly)**: on top of the STE text, it does not change the words. Classes and CSS: `rack-room` section 6.
+  - **TL;DR box** at the top of each long section: 3 to 4 bullets, the facts to keep if the reader reads nothing else.
+  - `<b>` on: component names when they are the subject, action verbs in steps, negations ("does **not**"), the key number or time.
+  - `<i>` (muted colour) on: consequences, references to other sections, alternatives. The reader can skip italic text.
+  - `<mark>` on the single most important sentence of a block. **One mark per block, maximum.** If everything is marked, nothing is.
+  - `CAUTION:` / `ATTENTION :` labels in the "bad" colour. No emoji.
+- **Code blocks**: every YAML block is `<pre class="out" data-hl="yaml">`, every shell command `<div class="cmd" data-hl="bash">`, highlighted by `rack-room/highlight.js` (no external library; `rack-room` section 8).
+- **Page shape for an ADHD reader** (adapted from the `i-have-adhd` skill; classes and full rules: `rack-room` section 7). Apply it to the page and to the reply.
+  - **Lead with the action**: each tab opens with what the reader does or must know. Context comes after.
+  - **One next action**: each tab ends with a `.next` box. The action takes under 2 minutes (a command, a file to open).
+  - **Show the state**: the hero shows the phase ("Brief", "Review") and the progress ("4 of 6 criteria done"). Repeat a value where it is used; do not send the reader to another tab to remember it.
+  - **Specific estimates**: each step in `#comment` has a labelled time estimate ("about 20 min", "half a day if the module does not exist").
+  - **Visible wins**: in phase 3, a "What works now" block with `--ok` pills and a command to try it, above the review cards.
+  - **Errors as cause and fix**: `file:line`, expected, actual, cause, fix.
+  - **Lists**: 5 visible items per group, ranked; the rest in `<details class="more">`. Keep every relevant item on the page.
+  - **No tangents in the steps**: side issues go in a "Separately" block at the end of the tab.
+  - **No preamble, recap or closing phrase** on the page or in the reply.
+- **Checklist before publish** (phases 2 and 3):
+  - [ ] Each long section has a TL;DR box (3 to 4 bullets).
+  - [ ] Maximum one `<mark>` per block.
+  - [ ] Steps use the imperative, 20 words maximum per sentence.
+  - [ ] All YAML and shell blocks have `data-hl`.
+  - [ ] Each tab starts with the action or the answer, and ends with one `.next` box.
+  - [ ] The hero shows the phase and the progress without scrolling.
+  - [ ] Estimates are specific and labelled; visible lists have 5 items or fewer per group.
+  - [ ] No emoji. EN and FR versions both updated.
 - **Memory**: at the end of phases 2 and 3, save or update a mind note (`capture`, `kind: doc`, `origin: <project>:<ticket-key-lowercase>-prep`) that holds the artifact URL. Phase 3 finds the page through that note. Give the `#ref` in the reply.
 
 ## 1. Pick: which ticket to take
@@ -46,7 +83,9 @@ Load the `rack-room` skill and apply it exactly (start from its `tokens.css`), p
 
 **Footer**: the sources (ticket keys read, repo and commit) and what is an estimate.
 
-**Reply**: the link, one line per tab, the surprises found while preparing (outdated ticket context, ordering traps), what is unverified, and that the page is private until shared.
+Run the checklist before publish (section 0) on the page before you publish it.
+
+**Reply**: first line, the link and the one next action; then one line per tab, the surprises found while preparing (outdated ticket context, ordering traps), what is unverified, and that the page is private until shared.
 
 ## 3. Review: Code review tab, after the implementation
 
@@ -62,9 +101,9 @@ Run it once the branch is implemented (the user says it's done, or asks for the 
    - a header with branch, commits, files and lines changed, and an MR link if there is one;
    - one card per change, most critical first. Each card has a severity pill (`bad` = critique, `todo` = important, `ok` = mineur), the `file:line` paths, then **the real diff hunk** (old/new line numbers, syntax colours, added/removed lines marked only by a green/red bar on the left), then 2–3 short bullets: effect, risk, check. Generate the hunks from `git diff origin/<default>...HEAD` with a script and highlight them at build time (no CDN); never copy them by hand;
    - a "Checks" section with what passed, what failed with its output, and what was not run. Never claim a check you didn't run;
-   - a "Before merge" list: open questions and the actions left for the user.
+   - a "Before merge" list: open questions and the actions left for the user, ranked, 5 visible maximum, then a `.next` box with the first one.
    Also mark the matching steps and criteria in `#comment` / `#termine` as done or not done.
-5. **Publish** to the same file path, or with `url` from another session. Keep the title and icon. Update the mind note. Reply with the link, the top critical items in one line each, and what is still unchecked.
+5. **Publish** to the same file path, or with `url` from another session, after the checklist before publish (section 0). Keep the title and icon. Update the mind note. Reply with the link and the one next action first, then the top critical items in one line each (5 maximum), and what is still unchecked.
 
 ## 4. Publish: GitLab Pages and the MR description
 
